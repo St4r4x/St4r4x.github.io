@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Reste à charge santé</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Calculateur de reste à charge santé : Sécu, contrat de base et options, à partir des prix affichés par les praticiens.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1916);--ink:light-dark(#06231e,#e9f3ec);--soft:light-dark(#4b625c,#a3bbb3);--line:light-dark(#cfdcd6,#28423b);--zone:light-dark(#eef6e2,#12261f);--bad:light-dark(#bf3019,#ff8f7c);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--btn:light-dark(#00463c,#e6f5c8);--btnink:light-dark(#fff,#00332b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(26px,3.2vw,36px);max-width:34ch;text-wrap:balance}h3{font-size:19px}
+p{margin:0;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:26px}
+.top{background:var(--deep);color:#fff}
+.calc{display:grid;gap:28px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.calc{grid-template-columns:minmax(0,350px) minmax(0,1fr)}}
+.form{display:grid;gap:16px;align-content:start}
+label,legend{font-size:14px;font-weight:500;display:block;margin-bottom:6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+input,select,button{font:inherit;font-size:16px}
+input[type=number],select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 12px}
+.top input[type=number],.top select{background:#fff;color:#06231e;border-color:#fff;color-scheme:light}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--coral);margin:4px 0 0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--coral);flex:none;margin:0}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}
+.two{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.seg{display:flex;border:1px solid currentColor;border-radius:6px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:none;color:inherit;padding:4px 8px;font-size:14px;line-height:1.2;cursor:pointer}
+.seg button+button{border-left:1px solid currentColor}
+.top .seg button[aria-pressed=true]{background:var(--lime);color:#00332b;font-weight:600}
+.low .seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);font-weight:600}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.res{display:grid;gap:22px;align-content:start}
+.f{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.f h3 small{display:block;font:500 14px/1.4 Inter,sans-serif;letter-spacing:0;color:#c5dcd3}
+.f .big{font-size:clamp(30px,4.6vw,46px);color:#ff9382;text-align:right;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;display:flex;height:46px;border-radius:4px;overflow:hidden;background:#0a5a4d}
+.bar i{font-style:normal;color:#00261f;font-size:14px;font-weight:600;display:flex;align-items:center;padding-left:9px;white-space:nowrap;overflow:hidden;transition:width .25s}
+.s0{background:#8fc4b3}.s1{background:var(--lime)}.s2{background:#fff}.s3{background:var(--coral)}.s4{background:#ffc2b6}
+.f p{grid-column:1/-1;font-size:14px;color:#d5e8e0}
+.say{font-size:18px;line-height:1.45;border-top:1px solid #3c7a6d;padding-top:16px}
+.note{font-size:14px;color:var(--soft)}.top .note{color:#c5dcd3}
+.bar2{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+.bar2>*{flex:0 1 auto}.bar2 .seg{min-width:270px}.bar2 input{width:120px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 96px repeat(3,92px) 142px;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}
+.row>*{font-variant-numeric:tabular-nums}.row .v{white-space:nowrap;text-align:right;font-weight:600}.row .v.bad{color:var(--bad)}
+.head{font-size:14px;color:var(--soft);border:0;padding-bottom:4px;align-items:end}.head .v{font-weight:500}
+.who b{font-weight:600}.who span{display:block;font-size:14px;color:var(--soft)}
+.who button{border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:6px 0;font-size:14px;cursor:pointer;min-height:32px}
+a{color:inherit;text-underline-offset:3px}
+.step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;border:1px solid var(--line);border-radius:6px}
+.step button{height:42px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}
+.step output{font-weight:600}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.tot>div{background:var(--bg);padding:18px 16px}.tot>.best{background:var(--zone)}
+.tot .big{font-size:clamp(28px,3.4vw,38px);margin:4px 0;white-space:nowrap}.tot span{display:block;font-size:14px;color:var(--soft)}
+.pre{display:flex;flex-wrap:wrap;gap:10px}.pre button,.cp{min-height:44px;border:1px solid var(--btn);background:none;color:inherit;border-radius:6px;padding:0 16px;cursor:pointer}.cp{background:var(--btn);color:var(--btnink)}
+.zone{background:var(--zone)}.sep{border-top:1px solid #3c7a6d;padding-top:34px;margin-top:14px;max-width:none}
+textarea{width:100%;font:inherit;border:1px solid #fff;border-radius:6px;background:#fff;color:#06231e;padding:10px 12px;resize:vertical;display:block}
+.f .big.r{font-size:clamp(21px,3vw,32px)}.f .big{white-space:nowrap}.brq{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.brq label{margin:0}.brq input[type=number]{width:120px}
+.lim{display:grid;gap:14px}.lim>div{display:grid;gap:5px 18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.lim>div{grid-template-columns:260px minmax(0,1fr);align-items:center}}
+.lb{display:flex;height:38px}.lb i{font-style:normal;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:flex-end;padding-right:7px;color:#fff;white-space:nowrap;overflow:hidden}
+.lb .a{background:light-dark(#00463c,#14695a)}.lb .b{background:#2f8a76}.lb .c{background:#a9d6c6;color:#00261f}
+table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line);padding:9px 8px 9px 0;text-align:right;font-variant-numeric:tabular-nums}td:not(:first-child){white-space:nowrap}th{font-weight:500;font-size:14px;color:var(--soft);border:0}td:first-child,th:first-child{text-align:left}
+.cols{display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.cols>div{display:grid;gap:9px;align-content:start}
+@media(max-width:820px){.head{display:none}.row{grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 0}.who{grid-column:1/3}.row .p{grid-column:3;grid-row:1;align-self:start;font-size:18px}.row .v:not(.p){text-align:left}.row .v:not(.p)::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--soft)}.step{grid-column:1/-1;max-width:190px}}
+@media(max-width:600px){table{font-size:14px}.tot>div{padding:12px}td{padding-right:4px}td:first-child{width:40%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<header class="band top"><div class="in">
+<h1>Ce qu'il me reste à payer</h1>
+<div class="calc">
+<div class="form">
+ <div><label for="paste">Fiche Doctolib à analyser</label><textarea id="paste" rows="4" placeholder="Sur la fiche, ouvrez « Voir tous les prix », puis Ctrl+A et Ctrl+C (Cmd sur Mac). Collez tout ici."></textarea></div>
+ <div><label for="dk">Métier</label><select id="dk"></select></div>
+ <div><label for="ds">Secteur du médecin</label><select id="ds"></select></div>
+ <p class="note" id="dhint"></p>
+ <fieldset><legend>Formule affichée</legend><div class="seg" id="vue"><button type="button" data-v="0">Base seule</button><button type="button" data-v="1">Option 1</button><button type="button" data-v="2">Option 2</button></div></fieldset>
+</div>
+<div class="res"><p id="dnom" style="font-size:18px;font-weight:600"></p><div id="dout" style="display:grid;gap:24px" aria-live="polite"></div></div>
+</div>
+<h2 id="calc" class="sep">Ou entrez un prix vous-même</h2>
+<div class="calc">
+<div class="form">
+ <div><label for="kind">Type de soin</label><select id="kind"></select></div>
+ <fieldset id="secbox"><legend>Secteur du médecin</legend><div class="seg" id="sec"><button type="button" data-s="s1">Secteur 1</button><button type="button" data-s="op">Secteur 2 OPTAM</button><button type="button" data-s="no">Secteur 2 sans OPTAM</button></div></fieldset>
+ <div><label for="price">Prix demandé, en euros</label><input type="number" id="price" min="0" step="0.5" inputmode="decimal"><input type="range" id="slide" min="0" max="200" aria-label="Prix demandé"></div>
+ <div class="two"><div id="brbox"><label for="br">Base Sécu (BR), en euros</label><input type="number" id="br" min="0" step="0.01" inputmode="decimal"></div>
+ <div><label for="n">Nombre de séances</label><input type="number" id="n" min="1" max="60" step="1" inputmode="numeric"></div></div>
+ <label class="chk" id="parcbox"><input type="checkbox" id="parc"> Parcours de soins respecté</label>
+ <p class="note" id="hint"></p>
+</div>
+<div class="res"><div id="out" style="display:grid;gap:24px" aria-live="polite"></div><p class="say" id="say"></p></div>
+</div></div></header>
+
+<main>
+<section class="band zone"><div class="in">
+<h2>Au Centre Médical Europe, 2 € par consultation de médecin, avec ou sans option</h2>
+<p>Sur Doctolib, 136 praticiens du centre sont affichés en secteur 1 et aucun en secteur 2 : pas de dépassement, donc rien à compléter pour une option. Le secteur de 50 autres, surtout des dentistes, n'est pas indiqué.</p>
+<table><thead><tr><th>Soin au centre</th><th>Base</th><th>Option 1</th><th>Option 2</th></tr></thead><tbody id="cme"></tbody></table>
+<p class="note">Secteurs lus le 26 décembre 2026 sur la <a href="https://www.doctolib.fr/centre-de-sante/paris/centre-medical-europe">page Doctolib du centre</a>. Tarifs dentaires et d'orthodontie : <a href="https://centre-medical-europe.fr/dentaire/tarifs/">grille du centre</a>, lue dans les résultats de recherche, à confirmer par devis. Certains médecins ont aussi un cabinet ailleurs, parfois en secteur 2 : ce tableau ne vaut que pour le centre.</p>
+</div></section>
+
+<section class="band low"><div class="in">
+<h2>Autour de Saint-Lazare, sur une année</h2>
+<p>Prix affichés par des praticiens et centres du 8e et du 9e. Les colonnes donnent le reste à charge par visite. Réglez le nombre de visites pour voir quelle formule revient le moins cher.</p>
+<div class="bar2">
+ <div class="pre" id="pre"></div>
+ <div class="seg" id="fam"><button type="button" data-f="0">Moi seul</button><button type="button" data-f="1">Avec ma famille</button></div>
+ <div><label for="p1">Option 1, €/mois</label><input type="number" id="p1" min="0" step="0.01" inputmode="decimal"></div>
+ <div><label for="p2">Option 2, €/mois</label><input type="number" id="p2" min="0" step="0.01" inputmode="decimal"></div>
+</div>
+<div class="tot" id="tot" aria-live="polite"></div>
+<p id="verdict" style="font-size:18px"></p>
+<div><div class="row head"><div>Praticien</div><div class="v">Prix</div><div class="v">Base seule</div><div class="v">Option 1</div><div class="v">Option 2</div><div style="text-align:center">Visites par an</div></div><div id="rows"></div></div>
+<p class="note">Prix Doctolib vérifiés sur les fiches le 26 décembre 2026. Ceux des autres sites viennent des résultats de recherche : à confirmer avant de réserver. Pour une fourchette, le haut est retenu. Les fiches indiquent « secteur 2 » sans mention de l'OPTAM, sauf pour un dermatologue : les autres sont donc calculés sans OPTAM. Si l'un d'eux y adhère, le reste à charge tombe à 2 €. Le nombre de visites est un exemple.</p>
+</div></section>
+
+<section class="band top"><div class="in">
+<h2>Une opération en clinique</h2>
+<div class="calc">
+<div class="form">
+ <fieldset><legend>Chirurgien</legend><div class="seg" id="hsec"><button type="button" data-h="op">Avec OPTAM</button><button type="button" data-h="no">Sans OPTAM</button></div></fieldset>
+ <div class="two"><div><label for="hf">Honoraires, en euros</label><input type="number" id="hf" min="0" step="1" inputmode="decimal"></div>
+ <div><label for="hbr">Base Sécu, en euros</label><input type="number" id="hbr" min="0" step="0.01" inputmode="decimal"></div></div>
+ <div class="two"><div><label for="hr">Chambre seule, €/jour</label><input type="number" id="hr" min="0" step="1" inputmode="decimal"></div>
+ <div><label for="hn">Nombre de jours</label><input type="number" id="hn" min="0" max="90" step="1" inputmode="numeric"></div></div>
+ <p class="note">Honoraires, base Sécu et durée sont des exemples : remplacez-les par ceux de votre devis. Prix de la chambre : <a href="https://www.trocadero-cliniques-paris.fr/espace-patients/tarifs/">Clinique du Trocadéro, 2026</a>.</p>
+</div>
+<div class="res"><div id="hout" style="display:grid;gap:24px" aria-live="polite"></div><p class="say" id="hsay"></p>
+<p class="note">Dans un établissement conventionné, le contrat de base paie aussi les frais de séjour restants, le forfait hospitalier et le forfait de 32 € sur les actes lourds. L'anesthésiste facture à part : refaites le calcul avec son devis. La clause de l'article 4.1, expliquée plus bas, compte aussi pour un chirurgien sans OPTAM.</p></div>
+</div></div></section>
+
+<section class="band zone"><div class="in">
+<h2>Jusqu'à quel prix suis-je couvert&nbsp;?</h2>
+<p>En dessous du plafond, il ne reste que la participation de 2 € chez le médecin ou 1 € chez le kiné. Au-dessus, chaque euro est pour vous. Vert foncé : base seule. Vert moyen : avec l'option 1. Vert clair : avec l'option 2.</p>
+<div class="lim" id="lim"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Le reste du contrat, option par option</h2>
+<table><thead><tr><th>Forfait</th><th>Base</th><th>Option 1</th><th>Option 2</th></tr></thead><tbody id="gar"></tbody></table>
+<p class="note">Les montants des options s'ajoutent à la base. Pour les lunettes, la base limite la monture à 100 €, et l'équipement est renouvelable tous les deux ans. Chez les médecins, chaque option ajoute 100 % ou 200 % de la base Sécu.</p>
+</div></section>
+
+<section class="band zone"><div class="in">
+<h2>À vérifier avant de compter dessus</h2>
+<div class="cols">
+<div><h3>Une clause contredit le tableau de l'option</h3><p>Le tableau de la notice et les exemples d'AXA remboursent l'option chez les médecins sans OPTAM. Mais l'article 4.1 exclut leurs dépassements « au-delà de la limite fixée par décret », donc au-delà de ce que paie déjà la base. Lu à la lettre, l'option n'apporterait rien chez eux. Les calculs suivent le tableau. Demandez une confirmation écrite.</p><div><button type="button" class="cp" id="cp">Copier la question pour AXA</button></div><p class="note" id="ask">Bonjour, une question sur la surcomplémentaire formule 1. Pour une consultation à 80 € chez un spécialiste de secteur 2 non adhérent à l'OPTAM (base de remboursement 23 €), pouvez-vous me confirmer par écrit que la formule 1 verse bien jusqu'à 23 € en plus du contrat de base, malgré l'exclusion prévue à l'article 4.1 de la notice ?</p></div>
+<div><h3>Changer d'option prend du temps</h3><p>Pour passer de l'option 1 à l'option 2, il faut deux années civiles complètes dans l'option 1 et une demande reçue avant le 15 novembre, sauf changement de situation familiale. Pour l'arrêter : à tout moment après un an, avec effet un mois plus tard. Toute radiation est définitive.</p></div>
+<div><h3>Des séances ne sont jamais couvertes</h3><p>Une séance de kiné sans ordonnance ou facturée « hors nomenclature » est entièrement à votre charge, tout comme les actes esthétiques chez le dermatologue. Pour l'ostéopathie, la psychologie, l'acupuncture ou la diététique, le contrat rembourse 3 séances par an, toutes spécialités confondues.</p></div>
+<div><h3>Les cotisations datent de 2025</h3><p>Prix des options en 2025 : 17,02 € et 29,35 € par mois pour une personne seule. Ils sont révisés chaque 1er janvier. Corrigez-les plus haut avec le montant réellement prélevé.</p></div>
+<div><h3>Comment c'est calculé</h3><p>Sécu : 70 % de la base chez le médecin, 60 % chez le kiné et le dentiste, moins 2 € par consultation ou 1 € par séance de kiné. Base AXA hors OPTAM : 200 % de la base Sécu, Sécu comprise. Avec OPTAM : 370 % chez le généraliste, 470 % chez le spécialiste. Avec les tarifs de 2021, ces règles redonnent le reste à charge des exemples d'AXA pour les consultations et la chirurgie. Résultat indicatif, seul le décompte fait foi.</p></div>
+<div><h3>Sources</h3><p>Notices AXA de base et surcomplémentaire (mai 2021), tarifs des options (avril 2025), exemples de remboursement AXA. Bases Sécu : <a href="https://www.ameli.fr/assure/remboursements/rembourse/consultations-telemedecine/metropole">ameli.fr</a> et <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1069">service-public.gouv.fr</a>, tarifs 2026. Kiné : <a href="https://www.cabinet-kinea-paris7.fr/honoraires/">17,92 € la séance</a>. Psychiatre OPTAM (52 €) : à vérifier.</p><p class="note">Page personnelle, sans lien avec AXA, Doctolib ni les centres cités. Vos saisies restent dans votre navigateur.</p></div>
+</div></div></section>
+</main>
+<script src="moteur.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{K,doc,calc,many,esc,eur,lire,reste,plage,SEC}=window.RAC;
+const D='https://www.doctolib.fr/';
+const C='Centre Médical Europe, 9e',CD=D+'centre-de-sante/paris/centre-medical-europe',CT='https://centre-medical-europe.fr/dentaire/tarifs/';
+const P=[
+ {id:'cmeg',t:'Généraliste, secteur 1',w:C,u:CD,kind:'gen',sec:'s1',price:30},
+ {id:'cmes',t:'Spécialiste, secteur 1',w:C,u:CD,kind:'spe',sec:'s1',price:31.5},
+ {id:'cmed',t:'Consultation chez le dentiste',w:C,u:CD,kind:'den',price:23},
+ {id:'cmec',t:'Couronne céramo-céramique',w:C,u:CT,kind:'cou',price:638.6},
+ {id:'cmei',t:'Couronne sur implant',w:C+' (618 à 721 €)',u:CT,kind:'cou',price:721,br:107.5},
+ {id:'cmen',t:'Diététicienne',w:C+' (50 à 70 €)',u:CD,kind:'ost',price:70},
+ {id:'ram',t:'Généraliste, secteur 1',w:'Centre Ramsay Santé Saint-Lazare, 8e',u:'https://centremedical.ramsaysante.fr/nos-centres/centre-medical-ramsay-sante-saint-lazare',kind:'gen',sec:'s1',price:30},
+ {id:'gen2',t:'Généraliste, secteur 2',w:'Paris 9e',kind:'gen',sec:'no',price:60},
+ {id:'derop',t:'Dermatologue, secteur 2 OPTAM',w:'Paris 9e (70 à 90 €)',kind:'spe',sec:'op',price:90},
+ {id:'der1',t:'Dermatologue, secteur 2',w:'Paris 9e',kind:'spe',sec:'no',price:80},
+ {id:'der2',t:'Dermatologue, secteur 2',w:'Paris 9e',kind:'spe',sec:'no',price:110},
+ {id:'cop',t:'Ophtalmologue, secteur 2',w:'Cabinet COP9, 76 rue Saint-Lazare, 9e',u:D+'cabinet-medical/paris/cabinet-d-ophtalmologie-cop9',kind:'spe',sec:'no',price:100},
+ {id:'gyn2',t:'Gynécologue, secteur 2',w:'Paris 9e (100 à 120 €)',kind:'spe',sec:'no',price:120},
+ {id:'psy2',t:'Psychiatre, secteur 2',w:'Paris 9e',kind:'psy',sec:'no',price:100},
+ {id:'car2',t:'Cardiologue, secteur 2',w:'Paris 9e',kind:'car',sec:'no',price:145},
+ {id:'kine',t:'Kiné, séance de 30 min',w:'Paris 9e',kind:'kin',price:40},
+ {id:'oste',t:'Ostéopathe',w:'Paris 9e',kind:'ost',price:80},
+ {id:'cour',t:'Couronne céramo-céramique',w:'Centre Ramsay Santé Saint-Lazare, 8e',u:'https://centremedical.ramsaysante.fr/nos-centres/centre-medical-ramsay-sante-saint-lazare',kind:'cou',price:750},
+ {id:'impl',t:"Pose d'un implant, hors couronne",w:C,u:CT,kind:'imp',price:772.5},
+ {id:'chir',t:'Chirurgien en clinique, sans OPTAM',w:"Exemple national d'AXA : pontage de l'aorte",kind:'act',sec:'no',price:2500,br:1006.07}
+];
+const args=p=>({parc:true,sec:p.sec,kind:p.kind,price:p.price,br:p.br??(doc(p.kind)?K[p.kind].br[p.sec]:K[p.kind].br)});
+const Y={'Au Centre Médical Europe':{cmeg:3,cmes:3,cmed:1,kine:10},'Année ordinaire':{gen2:3,der1:1,cop:1,kine:10,oste:2},'Beaucoup de spécialistes':{gen2:4,der2:4,cop:3,gyn2:2,car2:2,kine:10,oste:3},'Avec une opération':{gen2:3,der1:1,cop:1,kine:10,oste:2,chir:1}};
+const N=['Base seule','Avec option 1','Avec option 2'],SUB=['Contrat obligatoire','',''];
+const S={kind:'spe',sec:'no',price:80,br:23,n:1,parc:true,fam:0,prem:[[17.02,29.35],[35.74,59.56]],vue:1,fiche:{ex:true,nom:'Exemple : dermatologue du 9e',kind:'spe',sec:'no',sur:true,items:[{l:'Consultation de dermatologie',lo:80,hi:80},{l:'Première consultation',lo:90,hi:110},{l:'Consultation esthétique',lo:60,hi:60}]},hosp:{sec:'no',fee:1500,br:400,room:220,n:4},q:{...Y['Au Centre Médical Europe']}};
+const KEY='rac-sante-1';
+
+$('kind').innerHTML=Object.entries(K).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
+$('dk').innerHTML=['gen','spe','car','psy','kin','ost','den'].map(k=>`<option value="${k}">${K[k].l}</option>`).join('');
+$('ds').innerHTML=Object.entries(SEC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('pre').innerHTML=Object.keys(Y).map(k=>`<button type="button" data-y="${k}">${k}</button>`).join('');
+$('rows').innerHTML=P.map(p=>{const r=calc(args(p));return `<div class="row"><div class="who"><b>${esc(p.t)}</b><span>${p.u?`<a href="${esc(p.u)}">${esc(p.w)}</a>`:esc(p.w)}</span><button type="button" data-try="${p.id}">Voir le détail</button></div><div class="v p">${eur(p.price)}</div>${r.map((v,i)=>`<div class="v${v.me>10?' bad':''}" data-l="${['Base seule','Option 1','Option 2'][i]}">${eur(v.me)}</div>`).join('')}<div class="step"><button type="button" data-q="${p.id}" data-d="-1" aria-label="Moins de visites : ${esc(p.t)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="Plus de visites : ${esc(p.t)}">+</button></div></div>`}).join('');
+const L=[['Généraliste sans OPTAM','gen','no'],['Spécialiste sans OPTAM','spe','no'],['Psychiatre sans OPTAM','psy','no'],['Cardiologue sans OPTAM','car','no'],['Généraliste OPTAM','gen','op'],['Spécialiste OPTAM','spe','op'],['Kiné','kin'],['Ostéo, 3 séances par an','ost']];
+$('lim').innerHTML=L.map(([l,k,s])=>{const o=K[k],b=s?o.br[s]:o.br,c=o.flat?[65,75,85]:[0,1,2].map(i=>b*((s=='no'?o.no:o.op)+i)),w=x=>x/192*100+'%',e=x=>Math.floor(x+1e-6)+' €';return `<div><b style="font-weight:600">${l}</b><div class="lb"><i class="a" style="width:${w(c[0])}">${e(c[0])}</i><i class="b" style="width:${w(c[1]-c[0])}">${o.flat?'':e(c[1])}</i><i class="c" style="width:${w(c[2]-c[1])}">${o.flat?'':e(c[2])}</i>${o.flat?'<span style="font-size:14px;align-self:center;padding-left:8px">puis 75 € et 85 €</span>':''}</div></div>`}).join('');
+$('cme').innerHTML=[...[['cmeg','Médecin en secteur\u00a01'],['cmed','Consultation chez le dentiste'],['cmec','Couronne céramo-céramique, 638,60\u00a0€'],['cmei','Couronne sur implant, 721 €'],['impl',"Pose d'un implant, 772,50 €"],['cmen','Diététicienne, 70 €, 3 fois par an']].map(([id,l])=>[l,...calc(args(P.find(p=>p.id==id))).map(v=>v.me)]),["Orthodontie avant 16 ans, 645 à 780\u00a0€ le semestre",...[0,1,2].map(i=>Math.max(0,780-193.5*(4.7+i)))]].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td>${eur(x)}</td>`).join('')}</tr>`).join('');
+$('gar').innerHTML=[['Chambre particulière, par jour',100,15,30],['Accompagnant, par jour',100,8,15],['Lunettes, verres simples',420,110,230],['Lunettes, verres complexes',700,180,360],['Lentilles, par an',250,30,90],['Chirurgie des yeux au laser, par œil',1200,200,400],['Implant dentaire',1015,157,315],['Parodontologie non remboursée, par an',475,95,160],['Orthodontie non remboursée',888,158,317],['Aide auditive de classe 2, adulte',1240,100,200],['Maternité, par enfant',790,160,320],['Cure thermale, par an',634,160,320],['Vaccins non remboursés, par an',350,95,190]].map(r=>`<tr><td>${r[0]}</td><td>${eur(r[1])}</td><td>+ ${eur(r[2])}</td><td>+ ${eur(r[3])}</td></tr>`).join('');
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const HF=[['hf','fee'],['hbr','br'],['hr','room'],['hn','n']];
+function fill(){for(const i of ['kind','price','br','n'])$(i).value=S[i]??'';$('parc').checked=S.parc;$('p1').value=S.prem[S.fam][0];$('p2').value=S.prem[S.fam][1];for(const [i,k] of HF)$(i).value=S.hosp[k];draw()}
+function draw(){
+ const k=K[S.kind],isDoc=doc(S.kind),n=Math.max(1,S.n|0);
+ $('secbox').hidden=!isDoc;$('parcbox').hidden=!isDoc||!!k.heavy;$('parcbox').style.display=$('parcbox').hidden?'none':'';$('brbox').hidden=!!k.flat;
+ $('slide').max=Math.max(k.max,S.price);$('slide').value=S.price;$('hint').textContent=k.h||'';$('hint').hidden=!k.h;
+ for(const b of $('sec').children)b.setAttribute('aria-pressed',b.dataset.s==S.sec);
+ for(const b of $('fam').children)b.setAttribute('aria-pressed',+b.dataset.f==S.fam);
+ const T=S.price*n,r=many(S,n);
+ $('out').innerHTML=r.map((v,i)=>{const p=[['Sécu',v.ss],['Base AXA',v.base],['Option',v.opt],['Vous',v.me]];return `<div class="f"><h3>${N[i]}${SUB[i]?`<small>${SUB[i]}</small>`:''}</h3><div class="big">${eur(v.me)}</div><div class="bar" aria-hidden="true">${p.map(([l,x],j)=>x>0?`<i class="s${j}" style="width:${x/T*100}%">${x/T>.15?l:''}</i>`:'').join('')}</div><p>${p.filter((x,j)=>j<3&&x[1]>0).map(([l,x])=>`${l} ${eur(x)}`).join(' · ')||'Aucun remboursement'} · Vous ${eur(v.me)}</p></div>`}).join('');
+ const g1=r[0].me-r[1].me,g2=r[1].me-r[2].me,dep=k.flat?0:Math.max(0,S.price-S.br)*n;
+ $('say').textContent=(dep>0?`Dépassement : ${eur(dep)} sur ${eur(T)}. `:'')+(g1<.005?"L'option 1 ne change rien ici : la base suffit.":`L'option 1 vous évite ${eur(g1)}`+(g2<.005?", et l'option 2 n'apporte rien de plus.":`, et l'option 2 encore ${eur(g2)}.`))+(k.cap&&n>k.cap?` Au-delà de ${k.cap} par an, tout est à votre charge.`:'');
+ const me=[0,0,0];for(const p of P){const q=S.q[p.id]||0;$('q-'+p.id).textContent=q;if(q)many(args(p),q).forEach((v,i)=>me[i]+=v.me)}
+ const pr=[0,S.prem[S.fam][0]*12,S.prem[S.fam][1]*12],tt=me.map((x,i)=>x+pr[i]),best=tt.indexOf(Math.min(...tt));
+ $('tot').innerHTML=tt.map((x,i)=>`<div class="${i==best?'best':''}"><b>${N[i]}</b><div class="big">${eur(x)}</div><span>${eur(me[i])} de reste à charge${i?` + ${eur(pr[i])} de cotisation`:''}</span></div>`).join('');
+ const d=tt[1]-tt[0];
+ $('verdict').textContent=me[0]===0?'Ajoutez des visites pour comparer.':(d>0?`Cette année-là, l'option 1 coûte ${eur(d)} de plus qu'elle ne rapporte.`:`Cette année-là, l'option 1 vous fait économiser ${eur(-d)}.`)+(tt[2]<tt[1]?` L'option 2 ferait ${eur(tt[1]-tt[2])} de mieux.`:` L'option 2 coûterait ${eur(tt[2]-tt[1])} de plus que l'option 1.`);
+ drawF();drawH();save();
+}
+function drawF(){
+ const f=S.fiche,v=S.vue;$('dk').value=f.kind;$('ds').value=f.sec;$('ds').disabled=!doc(f.kind);
+ for(const b of $('vue').children)b.setAttribute('aria-pressed',+b.dataset.v==v);
+ $('dnom').textContent=(f.nom||'Fiche analysée')+(f.ex?'. Collez une fiche pour la remplacer.':'');
+ $('dhint').textContent=[f.total>f.items.length?`Seuls ${f.items.length} prix sur ${f.total} ont été copiés. Touchez « Voir tous les prix » sur Doctolib, puis recopiez la page.`:'',f.ks===false?'Métier non trouvé dans le texte : choisissez-le.':'',!doc(f.kind)?K[f.kind].h||'':f.sur?'':"L'OPTAM ou le secteur n'est pas indiqué : calcul prudent, sans OPTAM. Corrigez le secteur si vous le connaissez."].filter(Boolean).join(' ');
+ $('dout').innerHTML=f.items.length?f.items.map((it,i)=>{
+  const r=reste(it,f.kind,f.sec),prix=plage(it.lo,it.hi),brq=r.c=='?'&&f.sec!='s1'?`<div class="brq"><label for="dbr-${i}">Base Sécu de cet acte, en euros</label><input type="number" id="dbr-${i}" data-i="${i}" min="0" step="0.01" inputmode="decimal" value="${it.br||''}"></div>`:'';
+  const h=`<h3>${esc(it.l)}<small>${it.std?'Prix non affiché, au tarif de la Sécu':'Prix affiché : '+prix}${it.br&&r.c!='?'?` · base Sécu ${it.brs>it.br?'la plus basse indiquée':'indiquée'} : ${eur(it.br)}`:''}</small></h3>`;
+  if(!r.lo)return `<div class="f">${h}<div class="big">?</div><p>La base Sécu de cet acte n'est pas sur la fiche. Demandez-la au cabinet et entrez-la ici.</p>${brq}</div>`;
+  const seg=r.part?[['Sécu',r.part[v].ss],['Base AXA',r.part[v].base],['Option',r.part[v].opt],['Vous',r.part[v].me]]:[['',0],['',0],['',0],['Vous',it.hi]];
+  return `<div class="f">${h}<div class="big${it.lo<it.hi?' r':''}">${plage(r.lo[v],r.hi[v])}</div><div class="bar" aria-hidden="true">${seg.map(([l,x],j)=>x>0?`<i class="s${j}" style="width:${x/it.hi*100}%">${x/it.hi>.15?l:''}</i>`:'').join('')}</div><p>${r.c=='nr'?'Non remboursé : tout est à votre charge.':'Avec '+['base seule','option 1','option 2'].map((n,k)=>n+'\u00a0: '+plage(r.lo[k],r.hi[k])).join(' · ')}</p>${brq}</div>`}).join('')
+  :`<p>Aucun prix trouvé. Sur Doctolib, touchez « Voir tous les prix », puis recopiez toute la page.</p>`;
+}
+function drawH(){
+ const h=S.hosp;for(const b of $('hsec').children)b.setAttribute('aria-pressed',b.dataset.h==h.sec);
+ const c=calc({kind:'act',sec:h.sec,price:h.fee,br:h.br,parc:true}).map((v,i)=>[v.me,Math.max(0,h.room-[100,115,130][i])*h.n]),t=c.map(x=>x[0]+x[1]),m=Math.max(t[0],1);
+ $('hout').innerHTML=c.map((x,i)=>`<div class="f"><h3>${N[i]}${SUB[i]?`<small>${SUB[i]}</small>`:''}</h3><div class="big">${eur(t[i])}</div><div class="bar" aria-hidden="true">${x.map((y,j)=>y>0?`<i class="s${3+j}" style="width:${y/m*100}%">${y/m>.2?['Chirurgien','Chambre'][j]:''}</i>`:'').join('')}</div><p>À votre charge : chirurgien ${eur(x[0])} · chambre ${eur(x[1])}</p></div>`).join('');
+ const g=t[0]-t[1],p=S.prem[S.fam][0]*12;
+ $('hsay').textContent=g<.005?"L'option 1 n'apporte rien ici : la base suffit.":`L'option 1 vous évite ${eur(g)}`+(p>0?`, pour ${eur(p)} de cotisation par an.`:'.')+(t[1]-t[2]>.005?` L'option 2 vous éviterait encore ${eur(t[1]-t[2])}.`:'');
+}
+const num=e=>Math.max(0,parseFloat(e.value)||0),defBr=()=>{const b=K[S.kind].br;S.br=typeof b=='object'?b[S.sec]:b||0};
+$('kind').onchange=e=>{S.kind=e.target.value;defBr();S.price=doc(S.kind)&&S.sec=='s1'?S.br:K[S.kind].price;fill()};
+$('sec').onclick=e=>{const s=e.target.dataset.s;if(!s)return;const was=S.sec;S.sec=s;if(!K[S.kind].heavy&&S.kind!='img')defBr();if(s=='s1')S.price=S.br;else if(was=='s1')S.price=K[S.kind].price;fill()};
+$('price').oninput=e=>{S.price=num(e.target);draw()};$('slide').oninput=e=>{S.price=num(e.target);$('price').value=S.price;draw()};
+$('br').oninput=e=>{S.br=num(e.target);draw()};$('n').oninput=e=>{S.n=Math.min(60,num(e.target));draw()};$('parc').onchange=e=>{S.parc=e.target.checked;draw()};
+$('fam').onclick=e=>{if(e.target.dataset.f){S.fam=+e.target.dataset.f;fill()}};
+$('p1').oninput=e=>{S.prem[S.fam][0]=num(e.target);draw()};$('p2').oninput=e=>{S.prem[S.fam][1]=num(e.target);draw()};
+$('pre').onclick=e=>{const y=e.target.dataset.y;if(y){S.q={...Y[y]};draw()}};
+$('rows').onclick=e=>{const t=e.target.dataset;if(t.q){S.q[t.q]=Math.min(60,Math.max(0,(S.q[t.q]||0)+ +t.d));draw()}
+ if(t.try){const p=P.find(x=>x.id==t.try);Object.assign(S,args(p),{sec:p.sec||S.sec,n:1});fill();$('calc').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('kind').focus({preventScroll:true})}};
+for(const [i,k] of HF)$(i).oninput=e=>{S.hosp[k]=Math.min(k=='n'?90:1e6,num(e.target));drawH();save()};
+$('paste').oninput=e=>{const x=e.target.value;if(x.trim().length<8)return;const d=lire(x);S.fiche={nom:d.nom,kind:d.kind,ks:d.metierSur,total:d.total,sec:d.sec,sur:d.sur,items:d.items};drawF();save()};
+$('dk').onchange=e=>{S.fiche.kind=e.target.value;S.fiche.ks=true;drawF();save()};$('ds').onchange=e=>{S.fiche.sec=e.target.value;S.fiche.sur=true;drawF();save()};
+$('vue').onclick=e=>{if(e.target.dataset.v){S.vue=+e.target.dataset.v;drawF();save()}};
+$('dout').onchange=e=>{const i=e.target.dataset.i;if(i!=null){S.fiche.items[i].br=num(e.target)||undefined;drawF();save()}};
+$('hsec').onclick=e=>{if(e.target.dataset.h){S.hosp.sec=e.target.dataset.h;drawH();save()}};
+$('cp').onclick=async e=>{try{await navigator.clipboard.writeText($('ask').textContent);e.target.textContent='Question copiée'}catch{e.target.textContent='Copie refusée : sélectionnez le texte'}};
+const load=o=>{if(o&&K[o.kind])Object.assign(S,o)};
+let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+load(old);fill(); // lire l'état enregistré avant le premier fill(), qui l'écrase
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=d=>{if(d?.kind){load(d);fill()}};if(hot?.ready)hot.ready(start);else start(hot?.data);
+window.__t={calc,K,P,args,many};window.RAC_S=S;
+}
+</script></body></html>
