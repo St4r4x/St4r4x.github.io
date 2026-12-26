@@ -108,7 +108,7 @@ table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line)
 
 <section class="band low"><div class="in">
 <h2>Autour de Saint-Lazare, sur une année</h2>
-<p>Prix affichés par des praticiens et centres du 8e et du 9e. Les colonnes donnent le reste à charge par visite. Réglez le nombre de visites pour voir quelle formule revient le moins cher.</p>
+<p>Prix affichés par des praticiens et centres du 8e et du 9e. Les colonnes donnent le reste à charge par visite. Réglez le nombre de visites et de boîtes pour voir quelle formule revient le moins cher.</p>
 <div class="bar2">
  <div class="pre" id="pre"></div>
  <div class="seg" id="fam"><button type="button" data-f="0">Moi seul</button><button type="button" data-f="1">Avec ma famille</button></div>
@@ -117,8 +117,8 @@ table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line)
 </div>
 <div class="tot" id="tot" aria-live="polite"></div>
 <p id="verdict" style="font-size:18px"></p>
-<div><div class="row head"><div>Praticien</div><div class="v">Prix</div><div class="v">Base seule</div><div class="v">Option 1</div><div class="v">Option 2</div><div style="text-align:center">Visites par an</div></div><div id="rows"></div></div>
-<p class="note">Prix Doctolib vérifiés sur les fiches le 26 décembre 2026. Ceux des autres sites viennent des résultats de recherche : à confirmer avant de réserver. Pour une fourchette, le haut est retenu. Les fiches indiquent « secteur 2 » sans mention de l'OPTAM, sauf pour un dermatologue : les autres sont donc calculés sans OPTAM. Si l'un d'eux y adhère, le reste à charge tombe à 2 €. Le nombre de visites est un exemple.</p>
+<div><div class="row head"><div>Praticien</div><div class="v">Prix</div><div class="v">Base seule</div><div class="v">Option 1</div><div class="v">Option 2</div><div style="text-align:center">Nombre par an</div></div><div id="rows"></div></div>
+<p class="note">Prix Doctolib vérifiés sur les fiches le 26 décembre 2026. Ceux des autres sites viennent des résultats de recherche : à confirmer avant de réserver. Pour une fourchette, le haut est retenu. Les fiches indiquent « secteur 2 » sans mention de l'OPTAM, sauf pour un dermatologue : les autres sont donc calculés sans OPTAM. Si l'un d'eux y adhère, le reste à charge tombe à 2 €. Le nombre de visites est un exemple. Pour une personne seule, les participations chez le médecin et les franchises sont plafonnées à 70 € par an chacune.</p>
 </div></section>
 
 <section class="band top"><div class="in">
@@ -134,6 +134,19 @@ table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line)
 </div>
 <div class="res"><div id="hout" style="display:grid;gap:24px" aria-live="polite"></div><p class="say" id="hsay"></p>
 <p class="note">Dans un établissement conventionné, le contrat de base paie aussi les frais de séjour restants, le forfait hospitalier et le forfait de 32 € sur les actes lourds. L'anesthésiste facture à part : refaites le calcul avec son devis. La clause de l'article 4.1, expliquée plus bas, compte aussi pour un chirurgien sans OPTAM.</p></div>
+</div>
+<h2 id="med" class="sep">Les médicaments</h2>
+<div class="calc">
+<div class="form">
+ <div><label for="mt">Type de médicament</label><select id="mt"></select></div>
+ <div class="two"><div><label for="mp">Prix de la boîte, en euros</label><input type="number" id="mp" min="0" step="0.01" inputmode="decimal"></div>
+ <div><label for="mn">Boîtes par an</label><input type="number" id="mn" min="0" max="400" step="1" inputmode="numeric"></div></div>
+ <div id="mgbox"><label for="mg">Prix du générique, si vous le refusez</label><input type="number" id="mg" min="0" step="0.01" inputmode="decimal" placeholder="Laissez vide si vous l'acceptez"></div>
+ <label class="chk" id="mkbox"><input type="checkbox" id="mk"> Patient de moins de 18 ans</label>
+ <p class="note" id="mtn">Le taux est écrit sur le décompte de la Sécu. Le pharmacien peut aussi vous le donner.</p>
+</div>
+<div class="res"><div id="mout" style="display:grid;gap:24px" aria-live="polite"></div><p class="say" id="msay"></p>
+<p class="note">La franchise de 1 € par boîte n'est remboursée par aucune des trois formules. Elle est plafonnée à 70 € par an et par personne, séances de kiné comprises. Les moins de 18 ans ne la paient pas. Les forfaits valent par année civile et sur ordonnance.</p></div>
 </div></div></section>
 
 <section class="band zone"><div class="in">
@@ -165,6 +178,16 @@ table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line)
 const $=i=>document.getElementById(i),{K,doc,calc,many,esc,eur,lire,reste,plage,SEC}=window.RAC;
 const D='https://www.doctolib.fr/';
 const C='Centre Médical Europe, 9e',CD=D+'centre-de-sante/paris/centre-medical-europe',CT='https://centre-medical-europe.fr/dentaire/tarifs/';
+// Médicaments. rate : taux Sécu, complété par la base jusqu'au tarif remboursable. f : forfait annuel base, + option 1, + option 2.
+const M={r65:{l:'Remboursé à 65 %',rate:.65},r30:{l:'Remboursé à 30 %',rate:.3},r15:{l:'Remboursé à 15 %',rate:.15},r100:{l:'Remboursé à 100 %',rate:1},nr:{l:'Non remboursé (hors cas ci-dessous)',f:[0,0,0]},hom:{l:'Homéopathie',f:[60,0,0]},con:{l:'Contraception féminine non remboursée',f:[60,20,40]},nic:{l:'Substitut nicotinique non remboursé',f:[70,30,50]},vac:{l:'Vaccin non remboursé',f:[350,95,190]},gri:{l:'Vaccin contre la grippe non remboursé',f:[20,0,0]}};
+const FR=70; // plafond annuel des franchises, et celui des participations chez le médecin
+function medic({type,price,gen,n,kid}){
+ const m=M[type],T=price*n;
+ if(m.f){const base=Math.min(T,m.f[0]);return [0,1,2].map(i=>{const opt=i?Math.min(T-base,m.f[i]):0;return{ss:0,base,opt,me:T-base-opt}})}
+ const t=gen>0?Math.min(price,gen):price,mr=t*m.rate,fr=kid?0:Math.min(FR,Math.min(1,mr)*n);
+ return [0,1,2].map(()=>({ss:mr*n-fr,base:(t-mr)*n,opt:0,me:(price-t)*n+fr,fr}));
+}
+K.med={l:'Médicament remboursé à 65 %',op:1,rate:.65,pf:1,br:8,price:8,max:60,hid:1};
 const P=[
  {id:'cmeg',t:'Généraliste, secteur 1',w:C,u:CD,kind:'gen',sec:'s1',price:30},
  {id:'cmes',t:'Spécialiste, secteur 1',w:C,u:CD,kind:'spe',sec:'s1',price:31.5},
@@ -182,6 +205,7 @@ const P=[
  {id:'psy2',t:'Psychiatre, secteur 2',w:'Paris 9e',kind:'psy',sec:'no',price:100},
  {id:'car2',t:'Cardiologue, secteur 2',w:'Paris 9e',kind:'car',sec:'no',price:145},
  {id:'kine',t:'Kiné, séance de 30 min',w:'Paris 9e',kind:'kin',price:40},
+ {id:'med',t:'Boîte de médicament, remboursée à 65 %',w:'Prix pris en exemple',kind:'med',price:8},
  {id:'oste',t:'Ostéopathe',w:'Paris 9e',kind:'ost',price:80},
  {id:'cour',t:'Couronne céramo-céramique',w:'Centre Ramsay Santé Saint-Lazare, 8e',u:'https://centremedical.ramsaysante.fr/nos-centres/centre-medical-ramsay-sante-saint-lazare',kind:'cou',price:750},
  {id:'impl',t:"Pose d'un implant, hors couronne",w:C,u:CT,kind:'imp',price:772.5},
@@ -190,10 +214,11 @@ const P=[
 const args=p=>({parc:true,sec:p.sec,kind:p.kind,price:p.price,br:p.br??(doc(p.kind)?K[p.kind].br[p.sec]:K[p.kind].br)});
 const Y={'Au Centre Médical Europe':{cmeg:3,cmes:3,cmed:1,kine:10},'Année ordinaire':{gen2:3,der1:1,cop:1,kine:10,oste:2},'Beaucoup de spécialistes':{gen2:4,der2:4,cop:3,gyn2:2,car2:2,kine:10,oste:3},'Avec une opération':{gen2:3,der1:1,cop:1,kine:10,oste:2,chir:1}};
 const N=['Base seule','Avec option 1','Avec option 2'],SUB=['Contrat obligatoire','',''];
-const S={kind:'spe',sec:'no',price:80,br:23,n:1,parc:true,fam:0,prem:[[17.02,29.35],[35.74,59.56]],vue:1,fiche:{ex:true,nom:'Exemple : dermatologue du 9e',kind:'spe',sec:'no',sur:true,items:[{l:'Consultation de dermatologie',lo:80,hi:80},{l:'Première consultation',lo:90,hi:110},{l:'Consultation esthétique',lo:60,hi:60}]},hosp:{sec:'no',fee:1500,br:400,room:220,n:4},q:{...Y['Au Centre Médical Europe']}};
+const S={kind:'spe',sec:'no',price:80,br:23,n:1,parc:true,fam:0,prem:[[17.02,29.35],[35.74,59.56]],vue:1,fiche:{ex:true,nom:'Exemple : dermatologue du 9e',kind:'spe',sec:'no',sur:true,items:[{l:'Consultation de dermatologie',lo:80,hi:80},{l:'Première consultation',lo:90,hi:110},{l:'Consultation esthétique',lo:60,hi:60}]},hosp:{sec:'no',fee:1500,br:400,room:220,n:4},med:{type:'r65',price:8,gen:0,n:12,kid:false},q:{...Y['Au Centre Médical Europe']}};
 const KEY='rac-sante-1';
 
-$('kind').innerHTML=Object.entries(K).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
+$('mt').innerHTML=Object.entries(M).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
+$('kind').innerHTML=Object.entries(K).filter(([,v])=>!v.hid).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
 $('dk').innerHTML=['gen','spe','car','psy','kin','ost','den'].map(k=>`<option value="${k}">${K[k].l}</option>`).join('');
 $('ds').innerHTML=Object.entries(SEC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('pre').innerHTML=Object.keys(Y).map(k=>`<button type="button" data-y="${k}">${k}</button>`).join('');
@@ -201,11 +226,12 @@ $('rows').innerHTML=P.map(p=>{const r=calc(args(p));return `<div class="row"><di
 const L=[['Généraliste sans OPTAM','gen','no'],['Spécialiste sans OPTAM','spe','no'],['Psychiatre sans OPTAM','psy','no'],['Cardiologue sans OPTAM','car','no'],['Généraliste OPTAM','gen','op'],['Spécialiste OPTAM','spe','op'],['Kiné','kin'],['Ostéo, 3 séances par an','ost']];
 $('lim').innerHTML=L.map(([l,k,s])=>{const o=K[k],b=s?o.br[s]:o.br,c=o.flat?[65,75,85]:[0,1,2].map(i=>b*((s=='no'?o.no:o.op)+i)),w=x=>x/192*100+'%',e=x=>Math.floor(x+1e-6)+' €';return `<div><b style="font-weight:600">${l}</b><div class="lb"><i class="a" style="width:${w(c[0])}">${e(c[0])}</i><i class="b" style="width:${w(c[1]-c[0])}">${o.flat?'':e(c[1])}</i><i class="c" style="width:${w(c[2]-c[1])}">${o.flat?'':e(c[2])}</i>${o.flat?'<span style="font-size:14px;align-self:center;padding-left:8px">puis 75 € et 85 €</span>':''}</div></div>`}).join('');
 $('cme').innerHTML=[...[['cmeg','Médecin en secteur\u00a01'],['cmed','Consultation chez le dentiste'],['cmec','Couronne céramo-céramique, 638,60\u00a0€'],['cmei','Couronne sur implant, 721 €'],['impl',"Pose d'un implant, 772,50 €"],['cmen','Diététicienne, 70 €, 3 fois par an']].map(([id,l])=>[l,...calc(args(P.find(p=>p.id==id))).map(v=>v.me)]),["Orthodontie avant 16 ans, 645 à 780\u00a0€ le semestre",...[0,1,2].map(i=>Math.max(0,780-193.5*(4.7+i)))]].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td>${eur(x)}</td>`).join('')}</tr>`).join('');
-$('gar').innerHTML=[['Chambre particulière, par jour',100,15,30],['Accompagnant, par jour',100,8,15],['Lunettes, verres simples',420,110,230],['Lunettes, verres complexes',700,180,360],['Lentilles, par an',250,30,90],['Chirurgie des yeux au laser, par œil',1200,200,400],['Implant dentaire',1015,157,315],['Parodontologie non remboursée, par an',475,95,160],['Orthodontie non remboursée',888,158,317],['Aide auditive de classe 2, adulte',1240,100,200],['Maternité, par enfant',790,160,320],['Cure thermale, par an',634,160,320],['Vaccins non remboursés, par an',350,95,190]].map(r=>`<tr><td>${r[0]}</td><td>${eur(r[1])}</td><td>+ ${eur(r[2])}</td><td>+ ${eur(r[3])}</td></tr>`).join('');
+$('gar').innerHTML=[['Chambre particulière, par jour',100,15,30],['Accompagnant, par jour',100,8,15],['Lunettes, verres simples',420,110,230],['Lunettes, verres complexes',700,180,360],['Lentilles, par an',250,30,90],['Chirurgie des yeux au laser, par œil',1200,200,400],['Implant dentaire',1015,157,315],['Parodontologie non remboursée, par an',475,95,160],['Orthodontie non remboursée',888,158,317],['Aide auditive de classe 2, adulte',1240,100,200],['Maternité, par enfant',790,160,320],['Cure thermale, par an',634,160,320],['Vaccins non remboursés, par an',350,95,190],['Vaccin contre la grippe, par an',20,0,0],['Contraception féminine non remboursée, par an',60,20,40],['Substituts nicotiniques non remboursés, par an',70,30,50],['Homéopathie sur ordonnance, par an',60,0,0]].map(r=>`<tr><td>${r[0]}</td><td>${eur(r[1])}</td><td>${r[2]?'+ '+eur(r[2]):'rien'}</td><td>${r[3]?'+ '+eur(r[3]):'rien'}</td></tr>`).join('');
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const MF=[['mp','price'],['mn','n'],['mg','gen']];
 const HF=[['hf','fee'],['hbr','br'],['hr','room'],['hn','n']];
-function fill(){for(const i of ['kind','price','br','n'])$(i).value=S[i]??'';$('parc').checked=S.parc;$('p1').value=S.prem[S.fam][0];$('p2').value=S.prem[S.fam][1];for(const [i,k] of HF)$(i).value=S.hosp[k];draw()}
+function fill(){for(const i of ['kind','price','br','n'])$(i).value=S[i]??'';$('parc').checked=S.parc;$('p1').value=S.prem[S.fam][0];$('p2').value=S.prem[S.fam][1];for(const [i,k] of HF)$(i).value=S.hosp[k];$('mt').value=S.med.type;for(const [i,k] of MF)$(i).value=S.med[k]||'';$('mk').checked=S.med.kid;draw()}
 function draw(){
  const k=K[S.kind],isDoc=doc(S.kind),n=Math.max(1,S.n|0);
  $('secbox').hidden=!isDoc;$('parcbox').hidden=!isDoc||!!k.heavy;$('parcbox').style.display=$('parcbox').hidden?'none':'';$('brbox').hidden=!!k.flat;
@@ -217,11 +243,19 @@ function draw(){
  const g1=r[0].me-r[1].me,g2=r[1].me-r[2].me,dep=k.flat?0:Math.max(0,S.price-S.br)*n;
  $('say').textContent=(dep>0?`Dépassement : ${eur(dep)} sur ${eur(T)}. `:'')+(g1<.005?"L'option 1 ne change rien ici : la base suffit.":`L'option 1 vous évite ${eur(g1)}`+(g2<.005?", et l'option 2 n'apporte rien de plus.":`, et l'option 2 encore ${eur(g2)}.`))+(k.cap&&n>k.cap?` Au-delà de ${k.cap} par an, tout est à votre charge.`:'');
  const me=[0,0,0];for(const p of P){const q=S.q[p.id]||0;$('q-'+p.id).textContent=q;if(q)many(args(p),q).forEach((v,i)=>me[i]+=v.me)}
+ if(!S.fam){const nb=f=>P.reduce((a,p)=>a+(f(p.kind)?S.q[p.id]||0:0),0),x=Math.max(0,nb(k=>k=='kin'||k=='med')-FR)+Math.max(0,2*nb(k=>doc(k)&&k!='act')-FR);me.forEach((v,i)=>me[i]=v-x)} // plafonds par personne
  const pr=[0,S.prem[S.fam][0]*12,S.prem[S.fam][1]*12],tt=me.map((x,i)=>x+pr[i]),best=tt.indexOf(Math.min(...tt));
  $('tot').innerHTML=tt.map((x,i)=>`<div class="${i==best?'best':''}"><b>${N[i]}</b><div class="big">${eur(x)}</div><span>${eur(me[i])} de reste à charge${i?` + ${eur(pr[i])} de cotisation`:''}</span></div>`).join('');
  const d=tt[1]-tt[0];
  $('verdict').textContent=me[0]===0?'Ajoutez des visites pour comparer.':(d>0?`Cette année-là, l'option 1 coûte ${eur(d)} de plus qu'elle ne rapporte.`:`Cette année-là, l'option 1 vous fait économiser ${eur(-d)}.`)+(tt[2]<tt[1]?` L'option 2 ferait ${eur(tt[1]-tt[2])} de mieux.`:` L'option 2 coûterait ${eur(tt[2]-tt[1])} de plus que l'option 1.`);
- drawF();drawH();save();
+ drawF();drawH();drawM();save();
+}
+function drawM(){
+ const m=S.med,t=M[m.type],T=m.price*m.n,r=medic(m);$('mgbox').hidden=$('mkbox').hidden=$('mtn').hidden=!!t.f;$('mkbox').style.display=t.f?'none':'';
+ $('mout').innerHTML=r.map((v,i)=>{const p=[['Sécu',v.ss],['Base AXA',v.base],['Option',v.opt],['Vous',v.me]];return `<div class="f"><h3>${N[i]}</h3><div class="big">${eur(v.me)}</div><div class="bar" aria-hidden="true">${p.map(([l,x],j)=>x>0?`<i class="s${j}" style="width:${x/T*100}%">${x/T>.15?l:''}</i>`:'').join('')}</div><p>${p.filter((x,j)=>j<3&&x[1]>0).map(([l,x])=>`${l} ${eur(x)}`).concat(`Vous ${eur(v.me)}`).join(' · ')}</p></div>`}).join('');
+ const [a,b,c]=r.map(v=>v.me),d=a-(r[0].fr||0);
+ $('msay').textContent=!T?'Entrez un prix et un nombre de boîtes.':t.f?(a<.005?'Le forfait de la base suffit.':a-b>.005?`L'option 1 vous évite ${eur(a-b)} sur l'année.`+(b-c>.005?` L'option 2 vous éviterait encore ${eur(b-c)}.`:''):`Les options n'ajoutent rien${t.f[0]?' au forfait de la base':' : tout est à votre charge'}.`)
+  :`Les options n'ajoutent rien. À votre charge sur l'année : ${eur(r[0].fr)} de franchise`+(d>.005?` et ${eur(d)} pour le générique refusé.`:'.');
 }
 function drawF(){
  const f=S.fiche,v=S.vue;$('dk').value=f.kind;$('ds').value=f.sec;$('ds').disabled=!doc(f.kind);
@@ -252,12 +286,15 @@ $('fam').onclick=e=>{if(e.target.dataset.f){S.fam=+e.target.dataset.f;fill()}};
 $('p1').oninput=e=>{S.prem[S.fam][0]=num(e.target);draw()};$('p2').oninput=e=>{S.prem[S.fam][1]=num(e.target);draw()};
 $('pre').onclick=e=>{const y=e.target.dataset.y;if(y){S.q={...Y[y]};draw()}};
 $('rows').onclick=e=>{const t=e.target.dataset;if(t.q){S.q[t.q]=Math.min(60,Math.max(0,(S.q[t.q]||0)+ +t.d));draw()}
+ if(t.try=='med'){$('med').scrollIntoView();$('mt').focus({preventScroll:true});return}
  if(t.try){const p=P.find(x=>x.id==t.try);Object.assign(S,args(p),{sec:p.sec||S.sec,n:1});fill();$('calc').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('kind').focus({preventScroll:true})}};
 for(const [i,k] of HF)$(i).oninput=e=>{S.hosp[k]=Math.min(k=='n'?90:1e6,num(e.target));drawH();save()};
 $('paste').oninput=e=>{const x=e.target.value;if(x.trim().length<8)return;const d=lire(x);S.fiche={nom:d.nom,kind:d.kind,ks:d.metierSur,total:d.total,sec:d.sec,sur:d.sur,items:d.items};drawF();save()};
 $('dk').onchange=e=>{S.fiche.kind=e.target.value;S.fiche.ks=true;drawF();save()};$('ds').onchange=e=>{S.fiche.sec=e.target.value;S.fiche.sur=true;drawF();save()};
 $('vue').onclick=e=>{if(e.target.dataset.v){S.vue=+e.target.dataset.v;drawF();save()}};
 $('dout').onchange=e=>{const i=e.target.dataset.i;if(i!=null){S.fiche.items[i].br=num(e.target)||undefined;drawF();save()}};
+for(const [i,k] of MF)$(i).oninput=e=>{S.med[k]=Math.min(k=='n'?400:1e5,num(e.target));drawM();save()};
+$('mt').onchange=e=>{S.med.type=e.target.value;drawM();save()};$('mk').onchange=e=>{S.med.kid=e.target.checked;drawM();save()};
 $('hsec').onclick=e=>{if(e.target.dataset.h){S.hosp.sec=e.target.dataset.h;drawH();save()}};
 $('cp').onclick=async e=>{try{await navigator.clipboard.writeText($('ask').textContent);e.target.textContent='Question copiée'}catch{e.target.textContent='Copie refusée : sélectionnez le texte'}};
 const load=o=>{if(o&&K[o.kind])Object.assign(S,o)};
@@ -265,6 +302,6 @@ let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
 load(old);fill(); // lire l'état enregistré avant le premier fill(), qui l'écrase
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const start=d=>{if(d?.kind){load(d);fill()}};if(hot?.ready)hot.ready(start);else start(hot?.data);
-window.__t={calc,K,P,args,many};window.RAC_S=S;
+window.__t={medic,calc,K,P,args,many};window.RAC_S=S;
 }
 </script></body></html>
